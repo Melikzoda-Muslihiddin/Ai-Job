@@ -1,8 +1,15 @@
+import { Provider } from 'jotai';
+import { RouterProvider } from 'react-router';
+import { router } from './router/index.tsx';
+
+import { Toaster } from 'sonner';
+
 function App() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
-      <h1 className="text-4xl font-bold tracking-tighter">AI-JOB</h1>
-    </div>
+    <Provider>
+      <Toaster position="top-right" richColors />
+      <RouterProvider router={router} />
+    </Provider>
   );
 }
 

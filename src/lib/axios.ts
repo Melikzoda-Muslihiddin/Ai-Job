@@ -1,5 +1,10 @@
 import axios from 'axios';
 
+import { getDefaultStore } from 'jotai';
+import { tokenAtom } from '../atoms/authAtom.ts';
+
+const store = getDefaultStore();
+
 export const api = axios.create({
   baseURL: '/api',
   headers: {
@@ -7,4 +12,10 @@ export const api = axios.create({
   },
 });
 
-// Interceptors can be added here later to handle tokens from Jotai atoms.
+api.interceptors.request.use((config) => {
+  const token = store.get(tokenAtom);
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
