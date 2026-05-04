@@ -16,13 +16,12 @@ export function useAuth() {
     setLoading(true);
     try {
       const response = await api.post('/Auth/login', data);
-      const { token } = response.data;
-
-      if (!token) {
-        throw new Error('No token received from server');
-      }
+      const { token, refreshToken } = response.data.data;
+      if (!token) throw new Error('No token received');
 
       setToken(token);
+      localStorage.setItem('token', token);
+      localStorage.setItem('refreshToken', refreshToken);
 
       // Decode JWT to extract user information
       const decoded: any = jwtDecode(token);
@@ -70,6 +69,8 @@ export function useAuth() {
     } finally {
       setToken(null);
       setUser(null);
+      localStorage.removeItem('token');
+      localStorage.removeItem('refreshToken');
       setLoading(false);
       toast.info('Logged out successfully.');
       navigate('/auth/login');

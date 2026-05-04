@@ -5,6 +5,10 @@ import { Settings, ClipboardList, TrendingUp, PenSquare } from 'lucide-react';
 export default function JobsSidebar() {
   const user = useAtomValue(userAtom);
 
+  // Avatar shape: circle for individual users, rounded square for organisations
+  const isOrganization = user?.role === 'Organization';
+  const avatarShape = isOrganization ? 'rounded-lg' : 'rounded-full';
+
   return (
     <div className="space-y-2">
       {/* Mini Profile Card */}
@@ -12,10 +16,11 @@ export default function JobsSidebar() {
         <div className="h-12 bg-gray-200" />
         <div className="px-4 pb-4">
           <div className="relative -mt-6 flex justify-start mb-3">
-            <div className="w-12 h-12 rounded-lg border-2 border-white bg-white overflow-hidden shadow-sm">
-              <img 
-                src={`https://ui-avatars.com/api/?name=${encodeURIComponent(user?.fullName || '')}&background=random`} 
-                alt="Avatar" 
+            {/* Avatar shape is dynamic: circle for Candidate, rounded-square for Organization */}
+            <div className={`w-12 h-12 border-2 border-white bg-white overflow-hidden shadow-sm ${avatarShape}`}>
+              <img
+                src={`https://ui-avatars.com/api/?name=${encodeURIComponent(user?.fullName || '')}&background=random`}
+                alt="Avatar"
               />
             </div>
           </div>
@@ -40,11 +45,13 @@ export default function JobsSidebar() {
         </button>
       </div>
 
-      {/* Post a Job Button */}
-      <button className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-full border-2 border-blue-600 text-blue-600 font-bold text-sm hover:bg-blue-50 transition-all">
-        <PenSquare size={18} />
-        Post a free job
-      </button>
+      {/* Post a Job — visible ONLY for Organization role */}
+      {isOrganization && (
+        <button className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-full border-2 border-blue-600 text-blue-600 font-bold text-sm hover:bg-blue-50 transition-all">
+          <PenSquare size={18} />
+          Post a free job
+        </button>
+      )}
 
       {/* Footer */}
       <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 p-4 text-[11px] text-gray-500">

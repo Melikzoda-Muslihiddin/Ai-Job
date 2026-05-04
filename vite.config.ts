@@ -8,8 +8,9 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:3001',
+        target: 'https://backendaijob.onrender.com',
         changeOrigin: true,
+        secure: false,
         // rewrite: (path) => path.replace(/^\/api/, ''), // Depends on backend structure
       },
     },

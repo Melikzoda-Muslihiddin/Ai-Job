@@ -1,6 +1,7 @@
-import { atomWithStorage } from 'jotai/utils';
+import { atom } from 'jotai';
+import { jwtDecode } from 'jwt-decode';
 
-// Define basic User type or use any for now
+// Define basic User type
 export interface User {
   id: string;
   fullName: string;
@@ -8,5 +9,34 @@ export interface User {
   role: 'Candidate' | 'Organization' | 'Admin';
 }
 
-export const tokenAtom = atomWithStorage<string | null>('token', null);
-export const userAtom = atomWithStorage<User | null>('user', null);
+const getInitialToken = () => {
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem('token');
+  }
+  return null;
+};
+
+const getInitialUser = (): User | null => {
+  const token = getInitialToken();
+  if (token) {
+    try {
+      const decoded: any = jwtDecode(token);
+      return {
+        id: decoded.id || decoded.sub || '',
+        fullName: decoded.fullName || decoded.unique_name || 'User',
+        email: decoded.email || '',
+        role: decoded.role || 'Candidate',
+      };
+    } catch (error) {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('token');
+        localStorage.removeItem('refreshToken');
+      }
+      return null;
+    }
+  }
+  return null;
+};
+
+export const tokenAtom = atom<string | null>(getInitialToken());
+export const userAtom = atom<User | null>(getInitialUser());
