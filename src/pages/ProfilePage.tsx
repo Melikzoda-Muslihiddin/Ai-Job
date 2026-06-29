@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { MapPin, Globe, Loader2, Pencil, Check, X, Camera } from 'lucide-react';
 import ExperienceSection from '../components/profile/ProfileExperience.tsx';
 import EducationSection from '../components/profile/EducationSection.tsx';
+import ProfileSkills from '../components/profile/ProfileSkills.tsx';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -258,116 +259,129 @@ export default function ProfilePage() {
 
   // ── Render ───────────────────────────────────────────────────────────────
   return (
-    <div className="max-w-4xl mx-auto px-4 py-4">
-      <div className="flex flex-col gap-4">
-
-        {/* ── HERO CARD ────────────────────────────────────────────────────── */}
-        <div className="bg-white dark:bg-[#1d2226] border border-gray-200 dark:border-white/10 rounded-lg overflow-hidden shadow-sm transition-colors relative pb-6">
-          {/* Banner */}
-          <div className="h-48 bg-gradient-to-r from-blue-400 via-indigo-500 to-purple-600 dark:from-gray-700 dark:to-gray-800 relative group">
-            {profileData.bannerUrl && (
-              <img src={getFullImageUrl(profileData.bannerUrl)} alt="Banner" className="w-full h-full object-cover" />
-            )}
-            {isOwnProfile && (
-              <button 
-                onClick={() => bannerInputRef.current?.click()} 
-                disabled={uploadingType === 'banner'}
-                className="absolute top-4 right-4 flex items-center gap-2 px-4 py-2 bg-white/90 backdrop-blur-sm rounded-md shadow hover:bg-white text-sm font-medium text-gray-700 hover:text-blue-600 transition-all z-10"
-              >
-                {uploadingType === 'banner' ? <Loader2 size={18} className="animate-spin" /> : <Camera size={18}/>}
-                <span>Edit Cover</span>
-              </button>
-            )}
-          </div>
-
-          {/* Avatar overlapping banner */}
-          <div className="absolute top-24 left-6 z-10">
-            <div className="relative group">
-              {/* Dynamic shape based on role: Circle for Candidate, Square for Organization */}
-              <div className={`w-32 h-32 border-4 border-white dark:border-[#1d2226] bg-gray-100 dark:bg-gray-800 overflow-hidden shadow-md ${
-                profileData.user?.role === 'Organization' || profileData.role === 'Organization' ? 'rounded-xl' : 'rounded-full'
-              }`}>
-                <img
-                  src={profileData.photoUrl ? getFullImageUrl(profileData.photoUrl) : `https://ui-avatars.com/api/?name=${encodeURIComponent(profileData.fullName)}&background=random&size=256`}
-                  alt={profileData.fullName}
-                  className="w-full h-full object-cover"
-                />
-              </div>
+    <div className="max-w-6xl mx-auto px-4 py-6">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+        
+        {/* ── LEFT COLUMN (Main Content) ────────────────────────────────────── */}
+        <div className="md:col-span-8 space-y-4">
+          {/* HERO CARD */}
+          <div className="bg-white dark:bg-[#1d2226] border border-gray-200 dark:border-white/10 rounded-lg overflow-hidden shadow-sm transition-colors relative pb-6">
+            {/* Banner */}
+            <div className="h-48 bg-gradient-to-r from-blue-400 via-indigo-500 to-purple-600 dark:from-gray-700 dark:to-gray-800 relative group">
+              {profileData.bannerUrl && (
+                <img src={getFullImageUrl(profileData.bannerUrl)} alt="Banner" className="w-full h-full object-cover" />
+              )}
               {isOwnProfile && (
                 <button 
-                  onClick={() => avatarInputRef.current?.click()} 
-                  disabled={uploadingType === 'avatar'}
-                  className="absolute bottom-1 right-1 flex items-center justify-center w-10 h-10 bg-white rounded-full shadow-lg border border-gray-200 text-gray-500 hover:text-blue-600 hover:bg-gray-50 transition-all z-10"
+                  onClick={() => bannerInputRef.current?.click()} 
+                  disabled={uploadingType === 'banner'}
+                  className="absolute top-4 right-4 flex items-center gap-2 px-4 py-2 bg-white/90 backdrop-blur-sm rounded-md shadow hover:bg-white text-sm font-medium text-gray-700 hover:text-blue-600 transition-all z-10"
                 >
-                  {uploadingType === 'avatar' ? <Loader2 size={20} className="animate-spin" /> : <Camera size={20}/>}
+                  {uploadingType === 'banner' ? <Loader2 size={18} className="animate-spin" /> : <Camera size={18}/>}
+                  <span>Edit Cover</span>
                 </button>
               )}
             </div>
-          </div>
 
-          {/* Action buttons */}
-          <div className="flex justify-end px-6 pt-4 pb-2">
-            {isOwnProfile ? (
-              <button
-                onClick={() => setIsEditing(true)}
-                className="flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-gray-500 text-gray-600 dark:text-gray-300 font-semibold text-sm hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              >
-                <Pencil size={14} /> Edit Profile
-              </button>
-            ) : (
-              <div className="flex gap-2">
-                <button className="px-5 py-1.5 rounded-full bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 transition-colors">
-                  Connect
-                </button>
-                <button className="px-5 py-1.5 rounded-full border border-blue-600 text-blue-600 dark:text-blue-400 font-semibold text-sm hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors">
-                  Message
-                </button>
+            {/* Avatar overlapping banner */}
+            <div className="absolute top-24 left-6 z-10">
+              <div className="relative group">
+                <div className={`w-32 h-32 border-4 border-white dark:border-[#1d2226] bg-gray-100 dark:bg-gray-800 overflow-hidden shadow-md ${
+                  profileData.user?.role === 'Organization' || profileData.role === 'Organization' ? 'rounded-xl' : 'rounded-full'
+                }`}>
+                  <img
+                    src={profileData.photoUrl ? getFullImageUrl(profileData.photoUrl) : `https://ui-avatars.com/api/?name=${encodeURIComponent(profileData.fullName)}&background=random&size=256`}
+                    alt={profileData.fullName}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                {isOwnProfile && (
+                  <button 
+                    onClick={() => avatarInputRef.current?.click()} 
+                    disabled={uploadingType === 'avatar'}
+                    className="absolute bottom-1 right-1 flex items-center justify-center w-10 h-10 bg-white rounded-full shadow-lg border border-gray-200 text-gray-500 hover:text-blue-600 hover:bg-gray-50 transition-all z-10"
+                  >
+                    {uploadingType === 'avatar' ? <Loader2 size={20} className="animate-spin" /> : <Camera size={20}/>}
+                  </button>
+                )}
               </div>
-            )}
-          </div>
+            </div>
 
-          {/* Profile details */}
-          <div className="px-6 mt-2">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{profileData.fullName}</h1>
-            <p className="text-gray-600 dark:text-gray-300 text-sm mt-1">
-              {profileData.headline || 'Professional Member at AI-JOB'}
-            </p>
-            <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 dark:text-gray-400 mt-2">
-              {profileData.location && (
-                <div className="flex items-center gap-1">
-                  <MapPin size={13} />
-                  <span>{profileData.location}</span>
+            {/* Action buttons */}
+            <div className="flex justify-end px-6 pt-4 pb-2">
+              {isOwnProfile ? (
+                <button
+                  onClick={() => setIsEditing(true)}
+                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-gray-500 text-gray-600 dark:text-gray-300 font-semibold text-sm hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                >
+                  <Pencil size={14} /> Edit Profile
+                </button>
+              ) : (
+                <div className="flex gap-2">
+                  <button className="px-5 py-1.5 rounded-full bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 transition-colors">
+                    Connect
+                  </button>
+                  <button className="px-5 py-1.5 rounded-full border border-blue-600 text-blue-600 dark:text-blue-400 font-semibold text-sm hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors">
+                    Message
+                  </button>
                 </div>
               )}
-              {profileData.website && (
-                <a
-                  href={profileData.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline"
-                >
-                  <Globe size={13} />
-                  <span>{profileData.website}</span>
-                </a>
-              )}
-              <div className="text-blue-600 dark:text-blue-400 font-semibold hover:underline cursor-pointer">
-                {profileData.connectionsCount || 0} connections
+            </div>
+
+            {/* Profile details */}
+            <div className="px-6 mt-2">
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{profileData.fullName}</h1>
+              <p className="text-gray-600 dark:text-gray-300 text-sm mt-1">
+                {profileData.headline || 'Professional Member at AI-JOB'}
+              </p>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 dark:text-gray-400 mt-2">
+                {profileData.location && (
+                  <div className="flex items-center gap-1">
+                    <MapPin size={13} />
+                    <span>{profileData.location}</span>
+                  </div>
+                )}
+                {profileData.website && (
+                  <a
+                    href={profileData.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline"
+                  >
+                    <Globe size={13} />
+                    <span>{profileData.website}</span>
+                  </a>
+                )}
+                <div className="text-blue-600 dark:text-blue-400 font-semibold hover:underline cursor-pointer">
+                  {profileData.connectionsCount || 0} connections
+                </div>
               </div>
             </div>
           </div>
+
+          {/* ABOUT CARD */}
+          <div className="bg-white dark:bg-[#1d2226] border border-gray-200 dark:border-white/10 rounded-lg p-6 shadow-sm transition-colors">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-3">About</h2>
+            <p className="text-sm text-gray-600 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">
+              {profileData.about || 'No summary provided yet.'}
+            </p>
+          </div>
+
+          <ExperienceSection userId={id!} isOwnProfile={isOwnProfile} />
+          <EducationSection userId={id!} isOwnProfile={isOwnProfile} />
         </div>
 
-        {/* ── ABOUT CARD ───────────────────────────────────────────────────── */}
-        <div className="bg-white dark:bg-[#1d2226] border border-gray-200 dark:border-white/10 rounded-lg p-6 shadow-sm transition-colors">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-3">About</h2>
-          <p className="text-sm text-gray-600 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">
-            {profileData.about || 'No summary provided yet.'}
-          </p>
+        {/* ── RIGHT COLUMN (Sidebar) ────────────────────────────────────────── */}
+        <div className="md:col-span-4 space-y-4">
+          <ProfileSkills userId={id!} isOwner={isOwnProfile} />
+          
+          <div className="bg-white dark:bg-[#1d2226] border border-gray-200 dark:border-white/10 rounded-lg p-4 shadow-sm transition-colors">
+            <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm mb-3">Profile Ad</h3>
+            <div className="bg-gray-100 dark:bg-black/20 rounded-lg h-32 flex items-center justify-center text-xs text-gray-400 italic">
+              Advertisement Placeholder
+            </div>
+          </div>
         </div>
-
-        <ExperienceSection userId={id!} isOwnProfile={isOwnProfile} />
-
-        <EducationSection userId={id!} isOwnProfile={isOwnProfile} />
 
         <input type="file" accept="image/*" className="hidden" ref={avatarInputRef} onChange={(e) => handleImageUpload(e, 'avatar')} />
         <input type="file" accept="image/*" className="hidden" ref={bannerInputRef} onChange={(e) => handleImageUpload(e, 'banner')} />

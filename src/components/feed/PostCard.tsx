@@ -14,7 +14,6 @@ export interface Author {
   title?: string;
 }
 
-// Covers both nested-author and flat DTO shapes the backend might return
 export interface PostData {
   id: string;
   content: string;
@@ -40,20 +39,23 @@ export interface PostData {
   // Engagement
   likeCount?: number;
   commentCount?: number;
+  repostCount?: number;
   likedByMe?: boolean;
 }
 
-export default function PostCard({ post }: { post: PostData }) {
+export default function PostCard({ post, onRepostSuccess }: { post: PostData, onRepostSuccess?: (newPost: any) => void }) {
   const currentUser = useAtomValue(userAtom);
   const userId = currentUser?.id;
 
   const [liked, setLiked] = useState(post.likedByMe || false);
   const [likesCount, setLikesCount] = useState(post.likeCount || 0);
   const [commentsCount, setCommentsCount] = useState(post.commentCount || 0);
+  const [repostCount, setRepostCount] = useState(post.repostCount || 0);
   const [showComments, setShowComments] = useState(false);
   const [commentsData, setCommentsData] = useState<any[]>([]);
   const [newCommentText, setNewCommentText] = useState('');
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+  const [isReposting, setIsReposting] = useState(false);
 
   const formatDate = (dateString: string) => {
     try {
@@ -131,8 +133,26 @@ export default function PostCard({ post }: { post: PostData }) {
     }
   };
 
+  const handleRepost = async () => {
+    if (isReposting || !userId) return;
+    setIsReposting(true);
+
+    try {
+      const response = await api.post(`/Post/${post.id}/repost`);
+      setRepostCount(prev => prev + 1);
+      toast.success("Post reposted!");
+      if (typeof onRepostSuccess === 'function') {
+        onRepostSuccess(response.data?.data || response.data);
+      }
+    } catch (error) {
+      console.error('Repost failed:', error);
+      toast.error("Failed to repost");
+    } finally {
+      setIsReposting(false);
+    }
+  };
+
   // ── Resolve author name from any DTO shape ──────────────────────────────
-  // Priority: nested author > flat authorName > flat userName > org name > fallback
   const authorName =
     post.author?.fullName ||
     post.authorName ||
@@ -141,7 +161,6 @@ export default function PostCard({ post }: { post: PostData }) {
     post.organizationName ||
     'Unknown User';
 
-  // ── Resolve author subtitle (headline / title) ───────────────────────────
   const authorHeadline =
     post.author?.headline ||
     post.author?.title ||
@@ -149,13 +168,12 @@ export default function PostCard({ post }: { post: PostData }) {
     post.authorTitle ||
     null;
 
-  // ── Resolve post image with base-URL fix for relative paths ─────────────
   const BACKEND_BASE = 'https://backendaijob.onrender.com';
   const rawImageUrl = post.imageUrl || post.photoUrl || post.imageUri || '';
   const resolvedImageUrl = rawImageUrl
     ? rawImageUrl.startsWith('http')
-      ? rawImageUrl                          // already absolute
-      : `${BACKEND_BASE}${rawImageUrl}`     // prefix backend host
+      ? rawImageUrl
+      : `${BACKEND_BASE}${rawImageUrl}`
     : null;
 
   return (
@@ -191,14 +209,24 @@ export default function PostCard({ post }: { post: PostData }) {
         />
       ) : null}
       
-      {/* Dynamic Like count display */}
-      {likesCount > 0 && (
-        <div className="px-4 py-2 text-xs text-gray-500 dark:text-gray-400 flex items-center justify-between">
-           <div className="flex items-center gap-1.5">
-             <div className="bg-blue-600 rounded-full p-0.5">
-               <ThumbsUp size={10} className="text-white fill-white" />
-             </div>
-             {likesCount} {likesCount === 1 ? 'Like' : 'Likes'}
+      {/* Dynamic Engagement count display */}
+      {(likesCount > 0 || commentsCount > 0 || repostCount > 0) && (
+        <div className="px-4 py-2 text-xs text-gray-500 dark:text-gray-400 flex items-center justify-between border-b border-gray-50 dark:border-gray-800/50">
+           <div className="flex items-center gap-3">
+             {likesCount > 0 && (
+               <div className="flex items-center gap-1.5">
+                 <div className="bg-blue-600 rounded-full p-0.5">
+                   <ThumbsUp size={10} className="text-white fill-white" />
+                 </div>
+                 {likesCount}
+               </div>
+             )}
+             {repostCount > 0 && (
+               <div className="flex items-center gap-1">
+                 <Repeat2 size={12} className="text-green-600" />
+                 {repostCount}
+               </div>
+             )}
            </div>
            {commentsCount > 0 && (
              <div className="hover:text-blue-600 hover:underline cursor-pointer" onClick={handleToggleComments}>
@@ -226,8 +254,13 @@ export default function PostCard({ post }: { post: PostData }) {
         >
           <MessageSquare size={18} /> Comment
         </button>
-        <button className="flex-1 flex items-center justify-center gap-2 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg text-gray-500 dark:text-gray-400 font-medium text-sm transition-colors">
-          <Repeat2 size={18} /> Repost
+        <button 
+          onClick={handleRepost}
+          disabled={isReposting}
+          className={`flex-1 flex items-center justify-center gap-2 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg text-gray-500 dark:text-gray-400 font-medium text-sm transition-colors disabled:opacity-50 ${isReposting ? 'animate-pulse' : ''}`}
+        >
+          <Repeat2 size={18} className={repostCount > 0 ? "text-green-600" : ""} /> 
+          Repost
         </button>
         <button className="flex-1 flex items-center justify-center gap-2 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg text-gray-500 dark:text-gray-400 font-medium text-sm transition-colors">
           <Send size={18} /> Send
